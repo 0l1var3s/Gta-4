@@ -1031,6 +1031,111 @@ jobs:
                    try {
                        if (!SteamService.isImageFsInstallable(context, container.containerVariant)) {
                            setLoadingMessage("Downloading first-time files")
+          diff --git a/app/src/main/java/app/gamenative/ui/component/settings/SettingsListDropdown.kt b/app/src/main/java/app/gamenative/ui/component/settings/SettingsListDropdown.kt
+          index 3acb8d7..533ac2e 100644
+          --- a/app/src/main/java/app/gamenative/ui/component/settings/SettingsListDropdown.kt
+          +++ b/app/src/main/java/app/gamenative/ui/component/settings/SettingsListDropdown.kt
+          @@ -78,14 +78,14 @@ fun SettingsListDropdown(
+                   subtitle = {
+                       if (subtitle != null) {
+                           Column {
+          -                    ProvideTextStyle(value = LocalTextStyle.current.merge(TextStyle(fontStyle = FontStyle.Italic))) {
+          +                    ProvideTextStyle(value = LocalTextStyle.current.merge(TextStyle(fontStyle = FontStyle.Normal))) {
+                                   subtitle()
+                               }
+                               Text(
+                                   text = selectedText,
+                                   maxLines = 1,
+                                   overflow = TextOverflow.Ellipsis,
+          -                        style = TextStyle(fontWeight = FontWeight.Bold),
+          +                        style = LocalTextStyle.current.merge(TextStyle(fontWeight = FontWeight.Medium)),
+                               )
+                           }
+                       } else {
+          @@ -93,7 +93,7 @@ fun SettingsListDropdown(
+                               text = selectedText,
+                               maxLines = 1,
+                               overflow = TextOverflow.Ellipsis,
+          -                    style = TextStyle(fontWeight = FontWeight.Bold),
+          +                    style = LocalTextStyle.current.merge(TextStyle(fontWeight = FontWeight.Medium)),
+                           )
+                       }
+                   },
+          diff --git a/app/src/main/java/app/gamenative/ui/component/settings/SettingsListDropdownSearchable.kt b/app/src/main/java/app/gamenative/ui/component/settings/SettingsListDropdownSearchable.kt
+          index ff9b728..248c09e 100644
+          --- a/app/src/main/java/app/gamenative/ui/component/settings/SettingsListDropdownSearchable.kt
+          +++ b/app/src/main/java/app/gamenative/ui/component/settings/SettingsListDropdownSearchable.kt
+          @@ -105,14 +105,14 @@ fun SettingsListDropdownSearchable(
+                   subtitle = {
+                       if (subtitle != null) {
+                           Column {
+          -                    ProvideTextStyle(value = LocalTextStyle.current.merge(TextStyle(fontStyle = FontStyle.Italic))) {
+          +                    ProvideTextStyle(value = LocalTextStyle.current.merge(TextStyle(fontStyle = FontStyle.Normal))) {
+                                   subtitle()
+                               }
+                               Text(
+                                   text = selectedText,
+                                   maxLines = 1,
+                                   overflow = TextOverflow.Ellipsis,
+          -                        style = TextStyle(fontWeight = FontWeight.Bold),
+          +                        style = LocalTextStyle.current.merge(TextStyle(fontWeight = FontWeight.Medium)),
+                               )
+                           }
+                       } else {
+          @@ -120,7 +120,7 @@ fun SettingsListDropdownSearchable(
+                               text = selectedText,
+                               maxLines = 1,
+                               overflow = TextOverflow.Ellipsis,
+          -                    style = TextStyle(fontWeight = FontWeight.Bold),
+          +                    style = LocalTextStyle.current.merge(TextStyle(fontWeight = FontWeight.Medium)),
+                           )
+                       }
+                   },
+          diff --git a/app/src/main/java/app/gamenative/ui/component/settings/SettingsMultiListDropdown.kt b/app/src/main/java/app/gamenative/ui/component/settings/SettingsMultiListDropdown.kt
+          index 47b16bf..1ab9e3a 100644
+          --- a/app/src/main/java/app/gamenative/ui/component/settings/SettingsMultiListDropdown.kt
+          +++ b/app/src/main/java/app/gamenative/ui/component/settings/SettingsMultiListDropdown.kt
+          @@ -81,14 +81,14 @@ fun SettingsMultiListDropdown(
+                   subtitle = {
+                       if (subtitle != null) {
+                           Column {
+          -                    ProvideTextStyle(value = LocalTextStyle.current.merge(TextStyle(fontStyle = FontStyle.Italic))) {
+          +                    ProvideTextStyle(value = LocalTextStyle.current.merge(TextStyle(fontStyle = FontStyle.Normal))) {
+                                   subtitle()
+                               }
+                               Text(
+                                   text = selectedText,
+                                   maxLines = 1,
+                                   overflow = TextOverflow.Ellipsis,
+          -                        style = TextStyle(fontWeight = FontWeight.Bold),
+          +                        style = LocalTextStyle.current.merge(TextStyle(fontWeight = FontWeight.Medium)),
+                               )
+                           }
+                       } else {
+          @@ -96,7 +96,7 @@ fun SettingsMultiListDropdown(
+                               text = selectedText,
+                               maxLines = 1,
+                               overflow = TextOverflow.Ellipsis,
+          -                    style = TextStyle(fontWeight = FontWeight.Bold),
+          +                    style = LocalTextStyle.current.merge(TextStyle(fontWeight = FontWeight.Medium)),
+                           )
+                       }
+                   },
+          diff --git a/app/src/main/java/app/gamenative/ui/data/GameDisplayInfo.kt b/app/src/main/java/app/gamenative/ui/data/GameDisplayInfo.kt
+          index 1b08947..ef39f4d 100644
+          --- a/app/src/main/java/app/gamenative/ui/data/GameDisplayInfo.kt
+          +++ b/app/src/main/java/app/gamenative/ui/data/GameDisplayInfo.kt
+          @@ -39,8 +39,8 @@ data class GameDisplayInfo(
+               val runtime: String = "wine",
+           )
+           
+          -/** "Developer • Year", leaving out whichever part is missing. */
+          +/** "Developer, Year", leaving out whichever part is missing. */
+           fun GameDisplayInfo.developerAndYear(): String {
+               val year = if (releaseDate > 0) SimpleDateFormat("yyyy", Locale.getDefault()).format(Date(releaseDate * 1000)) else ""
+          -    return listOf(developer, year).filter { it.isNotBlank() }.joinToString(" • ")
+          +    return listOf(developer, year).filter { it.isNotBlank() }.joinToString(", ")
+           }
           diff --git a/app/src/main/java/app/gamenative/ui/enums/LibraryTab.kt b/app/src/main/java/app/gamenative/ui/enums/LibraryTab.kt
           index a16bf01..ecb2e50 100644
           --- a/app/src/main/java/app/gamenative/ui/enums/LibraryTab.kt
@@ -1198,6 +1303,20 @@ jobs:
                    Icon(painter = painter, contentDescription = description, modifier = Modifier.size(iconSize.dp).alpha(0.7f))
                }
            }
+          diff --git a/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryCarouselPane.kt b/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryCarouselPane.kt
+          index 11359ec..3f371f5 100644
+          --- a/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryCarouselPane.kt
+          +++ b/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryCarouselPane.kt
+          @@ -324,7 +324,8 @@ internal fun LibraryCarouselPane(
+               val hintBarHeight = if (showGamepadHints) 56.dp else 0.dp
+               val extraTopPadding = if (showGamepadHints) 0.dp else 8.dp
+               val extraBottomPadding = if (hideStatusBar) 0.dp else 24.dp
+          -    val carouselTopMargin = (if (state.isSearching) 64.dp else 56.dp) + extraTopPadding
+          +    val carouselTopMargin = (if (state.isSearching) 64.dp else 56.dp) + extraTopPadding +
+          +        libraryTabRowHeight(state.isSearching)
+               val carouselBottomMargin = 8.dp + hintBarHeight + extraBottomPadding
+               val cardTopPadding = 16.dp
+               val cardBottomPadding = 16.dp
           diff --git a/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryGridCard.kt b/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryGridCard.kt
           index e09f506..9729bc9 100644
           --- a/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryGridCard.kt
@@ -1437,15 +1556,18 @@ jobs:
            @Composable
            private fun rememberThemeImage(path: String?): ImageBitmap? {
           diff --git a/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryListPane.kt b/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryListPane.kt
-          index 7af5f39..a4171d0 100644
+          index 7af5f39..7eb7d98 100644
           --- a/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryListPane.kt
           +++ b/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryListPane.kt
-          @@ -176,8 +176,10 @@ internal fun LibraryListPane(
+          @@ -175,9 +175,12 @@ internal fun LibraryListPane(
+               }
            
                // the search bar grows a results line under its field once a query is typed
-               val topPadding = if (state.isSearching && state.searchQuery.isNotEmpty()) 104.dp else 80.dp
+          -    val topPadding = if (state.isSearching && state.searchQuery.isNotEmpty()) 104.dp else 80.dp
           -    val horizontalPadding = AdaptivePadding.horizontal()
           -    val gridSpacing = AdaptivePadding.gridSpacing()
+          +    val topPadding = (if (state.isSearching && state.searchQuery.isNotEmpty()) 104.dp else 80.dp) +
+          +        libraryTabRowHeight(state.isSearching)
           +    // Without a theme the covers stand alone, with their caption below and more air between them.
           +    val plainCovers = !PluviaTheme.isThemed && currentLayout != PaneType.LIST
           +    val horizontalPadding = if (plainCovers) AdaptivePadding.horizontal() + 4.dp else AdaptivePadding.horizontal()
@@ -1453,7 +1575,7 @@ jobs:
            
                LaunchedEffect(listState, state.appInfoList.size) {
                    snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
-          @@ -256,6 +258,7 @@ internal fun LibraryListPane(
+          @@ -256,6 +259,7 @@ internal fun LibraryListPane(
                                        state = listState,
                                        modifier = Modifier.fillMaxSize(),
                                        horizontalArrangement = Arrangement.spacedBy(gridSpacing),
@@ -1461,7 +1583,7 @@ jobs:
                                        contentPadding = PaddingValues(
                                            top = topPadding,
                                            start = horizontalPadding,
-          @@ -318,6 +321,7 @@ internal fun LibraryListPane(
+          @@ -318,6 +322,7 @@ internal fun LibraryListPane(
                                                    gameStats = state.statsFor(item),
                                                    coverAspect = themeTileAspect,
                                                    coverIndex = listIndex,
@@ -1470,10 +1592,18 @@ jobs:
                                            }
                                        }
           diff --git a/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryTabBar.kt b/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryTabBar.kt
-          index 3d22113..4dfe217 100644
+          index 3d22113..2bb2aea 100644
           --- a/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryTabBar.kt
           +++ b/app/src/main/java/app/gamenative/ui/screen/library/components/LibraryTabBar.kt
-          @@ -43,6 +43,9 @@ import androidx.compose.runtime.setValue
+          @@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
+           import androidx.compose.foundation.interaction.collectIsFocusedAsState
+           import androidx.compose.foundation.layout.Arrangement
+           import androidx.compose.foundation.layout.Box
+          +import androidx.compose.foundation.layout.Column
+           import androidx.compose.foundation.layout.Row
+           import androidx.compose.foundation.layout.fillMaxWidth
+           import androidx.compose.foundation.layout.height
+          @@ -43,6 +44,9 @@ import androidx.compose.runtime.setValue
            import androidx.compose.runtime.remember
            import androidx.compose.ui.Alignment
            import androidx.compose.ui.Modifier
@@ -1483,7 +1613,7 @@ jobs:
            import androidx.compose.ui.draw.clip
            import androidx.compose.ui.graphics.Brush
            import androidx.compose.ui.graphics.graphicsLayer
-          @@ -54,6 +57,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
+          @@ -54,6 +58,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
            import androidx.compose.ui.layout.positionInParent
            import androidx.compose.ui.platform.LocalDensity
            import androidx.compose.ui.res.stringResource
@@ -1491,12 +1621,158 @@ jobs:
            import androidx.compose.ui.text.font.FontWeight
            import androidx.compose.ui.text.style.TextAlign
            import androidx.compose.ui.text.style.TextOverflow
-          @@ -213,14 +217,8 @@ private fun CompactLibraryTabBar(
+          @@ -137,6 +142,13 @@ fun LibraryTabBar(
+               }
+           }
+           
+          +/** Extra height of the tab bar in portrait without a theme, where the tabs have a row of their own. */
+          +@Composable
+          +internal fun libraryTabRowHeight(searching: Boolean): Dp {
+          +    val ownRow = !searching && !PluviaTheme.isThemed && rememberWindowWidthClass() == WindowWidthClass.COMPACT
+          +    return if (ownRow) 40.dp else 0.dp
+          +}
+          +
+           /**
+            * Compact tab bar for narrow screens.
+            * Centered tabs with action buttons for Options, Search, Add Game, and Menu.
+          @@ -170,6 +182,108 @@ private fun CompactLibraryTabBar(
+                   scrollState.animateScrollTo((targetCenter - viewportCenter).coerceAtLeast(0))
+               }
+           
+          +    val strip: @Composable (Modifier) -> Unit = { stripModifier ->
+          +        Row(
+          +            modifier = stripModifier
+          +                .clip(tabPillShape(20.dp))
+          +                .then(
+          +                    if (themedHeaderOrNull() != null) {
+          +                        Modifier
+          +                    } else {
+          +                        if (PluviaTheme.isThemed) {
+          +                            Modifier
+          +                                .background(PluviaTheme.barBacking)
+          +                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+          +                        } else {
+          +                            Modifier
+          +                        }
+          +                    },
+          +                )
+          +                .horizontalScroll(scrollState)
+          +                .padding(4.dp),
+          +            horizontalArrangement = Arrangement.Start,
+          +            verticalAlignment = Alignment.CenterVertically,
+          +        ) {
+          +            tabs.forEachIndexed { index, tab ->
+          +                val isSelected = tab == currentTab
+          +                val tabInteractionSource = remember { MutableInteractionSource() }
+          +                val isTabFocused by tabInteractionSource.collectIsFocusedAsState()
+          +                Box(
+          +                    modifier = Modifier
+          +                        .onGloballyPositioned { coordinates ->
+          +                            tabPositions[index] = coordinates.positionInParent().x
+          +                            tabWidths[index] = coordinates.size.width.toFloat()
+          +                        }
+          +                        .selectedUnderline(isSelected && !PluviaTheme.isThemed, MaterialTheme.colorScheme.onSurface)
+          +                        .clip(tabPillShape(16.dp))
+          +                        .then(
+          +                            PluviaTheme.accentGradientBrush?.takeIf { isSelected && PluviaTheme.selectedTabFill == null }
+          +                                ?.let { Modifier.slidingFill(it, PluviaTheme.fillSlideSec) }
+          +                                ?: Modifier.background(
+          +                                    when {
+          +                                        isSelected && !PluviaTheme.isThemed -> Color.Transparent
+          +                                        isSelected -> PluviaTheme.selectedTabFill ?: MaterialTheme.colorScheme.primary
+          +                                        isTabFocused -> MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+          +                                        else -> Color.Transparent
+          +                                    },
+          +                                ),
+          +                        )
+          +                        .focusRing(tabInteractionSource, tabPillShape(16.dp), width = 2.dp)
+          +                        .selectable(
+          +                            selected = isSelected,
+          +                            interactionSource = tabInteractionSource,
+          +                            indication = null,
+          +                            onClick = { onTabSelected(tab) },
+          +                        )
+          +                        .padding(horizontal = 9.dp, vertical = 11.dp),
+          +                    contentAlignment = Alignment.Center,
+          +                ) {
+          +                    val count = if (PluviaTheme.hideTabCounts) null else tabCounts[tab]
+          +                    TabContent(
+          +                        tab = tab,
+          +                        count = count,
+          +                        isSelected = isSelected,
+          +                        showDot = showRecommendedDot,
+          +                        // a phone in portrait has room for one name: the others show their logo
+          +                        showName = isSelected || (tab.icon == null && tab.logoSource == null),
+          +                        color = when {
+          +                            isSelected -> selectedTabColor()
+          +                            isTabFocused -> MaterialTheme.colorScheme.primary
+          +                            else -> barContentColor(0.6f)
+          +                        },
+          +                        style = MaterialTheme.typography.labelLarge,
+          +                        iconSize = 20.dp,
+          +                    )
+          +                }
+          +            }
+          +        }
+          +    }
+          +    val actions: @Composable () -> Unit = {
+          +        CompactIconButton(
+          +            icon = Icons.Default.Tune,
+          +            contentDescription = stringResource(R.string.options),
+          +            onClick = onOptionsClick,
+          +        )
+          +        CompactIconButton(
+          +            icon = Icons.Default.Search,
+          +            contentDescription = stringResource(R.string.search),
+          +            onClick = onSearchClick,
+          +        )
+          +        CompactIconButton(
+          +            icon = Icons.Default.Add,
+          +            contentDescription = stringResource(R.string.action_add_game),
+          +            onClick = onAddGameClick,
+          +        )
+          +        Box {
+          +            CompactIconButton(
+          +                icon = Icons.Default.Menu,
+          +                contentDescription = stringResource(R.string.menu),
+          +                onClick = onMenuClick,
+          +            )
+          +            SupportUnreadDot(modifier = Modifier.align(Alignment.TopEnd))
+          +        }
+          +    }
+          +
+               Box(
+                   modifier = modifier
+                       .fillMaxWidth()
+          @@ -177,17 +291,16 @@ private fun CompactLibraryTabBar(
+                           themedHeaderOrNull()?.let { Modifier.themedBar(it, contentBelow = true, blurState = LocalBarBlur.current) }
+                               ?: Modifier.background(
+                                   brush = Brush.verticalGradient(
+          -                            colors = listOf(
+          -                                PluviaTheme.colors.bar.scaleAlpha(0.95f),
+          -                                PluviaTheme.colors.bar.scaleAlpha(0.8f),
+          -                                Color.Transparent,
+          -                            ),
+          +                            // solid behind both rows, so covers scrolling under them do not mix with the logos
+          +                            0f to PluviaTheme.colors.bar,
+          +                            0.85f to PluviaTheme.colors.bar.scaleAlpha(0.94f),
+          +                            1f to Color.Transparent,
+                                   ),
+                               ),
+                       )
+                       .padding(top = 8.dp, bottom = 12.dp, start = 8.dp, end = 8.dp),
+               ) {
+          -        Row(
+          +        Column(
+                       modifier = Modifier
+                           .fillMaxWidth()
+                           .focusGroup()
+          @@ -212,126 +325,31 @@ private fun CompactLibraryTabBar(
+                                   false
                                }
                            },
-                       verticalAlignment = Alignment.CenterVertically,
+          -            verticalAlignment = Alignment.CenterVertically,
           -            horizontalArrangement = Arrangement.spacedBy(4.dp),
-          +            horizontalArrangement = Arrangement.spacedBy(if (PluviaTheme.isThemed) 4.dp else 0.dp),
                    ) {
           -            CompactIconButton(
           -                icon = Icons.Default.Tune,
@@ -1504,55 +1780,73 @@ jobs:
           -                onClick = onOptionsClick,
           -            )
           -
-                       Row(
-                           modifier = Modifier
-                               .weight(1f)
-          @@ -229,13 +227,18 @@ private fun CompactLibraryTabBar(
-                                   if (themedHeaderOrNull() != null) {
-                                       Modifier
-                                   } else {
+          -            Row(
+          -                modifier = Modifier
+          -                    .weight(1f)
+          -                    .clip(tabPillShape(20.dp))
+          -                    .then(
+          -                        if (themedHeaderOrNull() != null) {
+          -                            Modifier
+          -                        } else {
           -                            (if (PluviaTheme.isThemed) Modifier.background(PluviaTheme.barBacking) else Modifier)
           -                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-          +                            if (PluviaTheme.isThemed) {
-          +                                Modifier
-          +                                    .background(PluviaTheme.barBacking)
-          +                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-          +                            } else {
-          +                                Modifier
-          +                            }
-                                   },
-                               )
-                               .horizontalScroll(scrollState)
-                               .padding(4.dp),
+          -                        },
+          -                    )
+          -                    .horizontalScroll(scrollState)
+          -                    .padding(4.dp),
           -                horizontalArrangement = Arrangement.Center,
-          +                horizontalArrangement = Arrangement.Start,
-                           verticalAlignment = Alignment.CenterVertically,
-                       ) {
-                           tabs.forEachIndexed { index, tab ->
-          @@ -248,12 +251,14 @@ private fun CompactLibraryTabBar(
-                                           tabPositions[index] = coordinates.positionInParent().x
-                                           tabWidths[index] = coordinates.size.width.toFloat()
-                                       }
-          +                            .selectedUnderline(isSelected && !PluviaTheme.isThemed, MaterialTheme.colorScheme.onSurface)
-                                       .clip(tabPillShape(16.dp))
-                                       .then(
-                                           PluviaTheme.accentGradientBrush?.takeIf { isSelected && PluviaTheme.selectedTabFill == null }
-                                               ?.let { Modifier.slidingFill(it, PluviaTheme.fillSlideSec) }
-                                               ?: Modifier.background(
-                                                   when {
-          +                                            isSelected && !PluviaTheme.isThemed -> Color.Transparent
-                                                       isSelected -> PluviaTheme.selectedTabFill ?: MaterialTheme.colorScheme.primary
-                                                       isTabFocused -> MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                                                       else -> Color.Transparent
-          @@ -267,54 +272,34 @@ private fun CompactLibraryTabBar(
-                                           indication = null,
-                                           onClick = { onTabSelected(tab) },
-                                       )
+          -                verticalAlignment = Alignment.CenterVertically,
+          -            ) {
+          -                tabs.forEachIndexed { index, tab ->
+          -                    val isSelected = tab == currentTab
+          -                    val tabInteractionSource = remember { MutableInteractionSource() }
+          -                    val isTabFocused by tabInteractionSource.collectIsFocusedAsState()
+          -                    Box(
+          +            if (PluviaTheme.isThemed) {
+          +                Row(
+          +                    verticalAlignment = Alignment.CenterVertically,
+          +                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+          +                ) {
+          +                    strip(Modifier.weight(1f))
+          +                    actions()
+          +                }
+          +            } else {
+          +                Row(verticalAlignment = Alignment.CenterVertically) {
+          +                    Text(
+          +                        text = stringResource(R.string.settings_page_library),
+          +                        style = MaterialTheme.typography.headlineSmall,
+          +                        fontWeight = FontWeight.SemiBold,
+          +                        color = MaterialTheme.colorScheme.onSurface,
+          +                        maxLines = 1,
+          +                        overflow = TextOverflow.Ellipsis,
+                                   modifier = Modifier
+          -                            .onGloballyPositioned { coordinates ->
+          -                                tabPositions[index] = coordinates.positionInParent().x
+          -                                tabWidths[index] = coordinates.size.width.toFloat()
+          -                            }
+          -                            .clip(tabPillShape(16.dp))
+          -                            .then(
+          -                                PluviaTheme.accentGradientBrush?.takeIf { isSelected && PluviaTheme.selectedTabFill == null }
+          -                                    ?.let { Modifier.slidingFill(it, PluviaTheme.fillSlideSec) }
+          -                                    ?: Modifier.background(
+          -                                        when {
+          -                                            isSelected -> PluviaTheme.selectedTabFill ?: MaterialTheme.colorScheme.primary
+          -                                            isTabFocused -> MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+          -                                            else -> Color.Transparent
+          -                                        },
+          -                                    ),
+          -                            )
+          -                            .focusRing(tabInteractionSource, tabPillShape(16.dp), width = 2.dp)
+          -                            .selectable(
+          -                                selected = isSelected,
+          -                                interactionSource = tabInteractionSource,
+          -                                indication = null,
+          -                                onClick = { onTabSelected(tab) },
+          -                            )
           -                            .padding(horizontal = if (tab.icon != null) 8.dp else 14.dp, vertical = 8.dp),
-          +                            .padding(horizontal = 10.dp, vertical = 11.dp),
-                                   contentAlignment = Alignment.Center,
-                               ) {
-                                   val count = if (PluviaTheme.hideTabCounts) null else tabCounts[tab]
+          -                        contentAlignment = Alignment.Center,
+          -                    ) {
+          -                        val count = if (PluviaTheme.hideTabCounts) null else tabCounts[tab]
           -                        val tabColor = when {
           -                            isSelected -> PluviaTheme.onSelectedTab
           -                            isTabFocused -> MaterialTheme.colorScheme.primary
@@ -1593,34 +1887,36 @@ jobs:
           -                                color = tabColor,
           -                            )
           -                        }
-          +                        TabContent(
-          +                            tab = tab,
-          +                            count = count,
-          +                            isSelected = isSelected,
-          +                            showDot = showRecommendedDot,
-          +                            // a phone in portrait has room for one name: the others show their logo
-          +                            showName = isSelected || (tab.icon == null && tab.logoSource == null),
-          +                            color = when {
-          +                                isSelected -> selectedTabColor()
-          +                                isTabFocused -> MaterialTheme.colorScheme.primary
-          +                                else -> barContentColor(0.6f)
-          +                            },
-          +                            style = MaterialTheme.typography.labelLarge,
-          +                            iconSize = 20.dp,
-          +                        )
-                               }
+          -                    }
+          +                            .weight(1f)
+          +                            .padding(start = 8.dp),
+          +                    )
+          +                    actions()
                            }
+          -            }
+          -
+          -            CompactIconButton(
+          -                icon = Icons.Default.Search,
+          -                contentDescription = stringResource(R.string.search),
+          -                onClick = onSearchClick,
+          -            )
+          -            CompactIconButton(
+          -                icon = Icons.Default.Add,
+          -                contentDescription = stringResource(R.string.action_add_game),
+          -                onClick = onAddGameClick,
+          -            )
+          -            Box {
+          -                CompactIconButton(
+          -                    icon = Icons.Default.Menu,
+          -                    contentDescription = stringResource(R.string.menu),
+          -                    onClick = onMenuClick,
+          -                )
+          -                SupportUnreadDot(modifier = Modifier.align(Alignment.TopEnd))
+          +                strip(Modifier.fillMaxWidth())
                        }
-           
-          +            CompactIconButton(
-          +                icon = Icons.Default.Tune,
-          +                contentDescription = stringResource(R.string.options),
-          +                onClick = onOptionsClick,
-          +            )
-                       CompactIconButton(
-                           icon = Icons.Default.Search,
-                           contentDescription = stringResource(R.string.search),
-          @@ -376,13 +361,15 @@ private fun CompactIconButton(
+                   }
+               }
+          @@ -376,13 +394,15 @@ private fun CompactIconButton(
            
                Box(
                    modifier = modifier
@@ -1638,7 +1934,7 @@ jobs:
                            },
                        )
                        .focusRing(interactionSource, CircleShape, width = 2.dp)
-          @@ -437,7 +424,7 @@ private fun ExpandedLibraryTabBar(
+          @@ -437,7 +457,7 @@ private fun ExpandedLibraryTabBar(
                val indicatorOffset by animateDpAsState(
                    targetValue = with(density) { (tabPositions[currentIndex] ?: 0f).toDp() },
                    animationSpec = spring(
@@ -1647,7 +1943,7 @@ jobs:
                        stiffness = Spring.StiffnessMedium,
                    ),
                    label = "indicatorOffset",
-          @@ -446,7 +433,7 @@ private fun ExpandedLibraryTabBar(
+          @@ -446,7 +466,7 @@ private fun ExpandedLibraryTabBar(
                val indicatorWidth by animateDpAsState(
                    targetValue = with(density) { (tabWidths[currentIndex] ?: 80f).toDp() },
                    animationSpec = spring(
@@ -1656,7 +1952,7 @@ jobs:
                        stiffness = Spring.StiffnessMedium,
                    ),
                    label = "indicatorWidth",
-          @@ -505,12 +492,6 @@ private fun ExpandedLibraryTabBar(
+          @@ -505,12 +525,6 @@ private fun ExpandedLibraryTabBar(
                        verticalAlignment = Alignment.CenterVertically,
                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                    ) {
@@ -1669,7 +1965,7 @@ jobs:
                        Box(
                            modifier = Modifier
                                .weight(1f)
-          @@ -519,16 +500,13 @@ private fun ExpandedLibraryTabBar(
+          @@ -519,16 +533,13 @@ private fun ExpandedLibraryTabBar(
                                    if (themedHeaderOrNull() != null) {
                                        Modifier
                                    } else {
@@ -1693,7 +1989,7 @@ jobs:
                                    },
                                )
                                .horizontalScroll(scrollState)
-          @@ -541,18 +519,12 @@ private fun ExpandedLibraryTabBar(
+          @@ -541,18 +552,12 @@ private fun ExpandedLibraryTabBar(
                                    .offset { IntOffset(indicatorOffset.roundToPx(), 0) }
                                    .width(indicatorWidth)
                                    .height(40.dp)
@@ -1715,7 +2011,7 @@ jobs:
                                    ),
                            )
            
-          @@ -576,6 +548,12 @@ private fun ExpandedLibraryTabBar(
+          @@ -576,6 +581,12 @@ private fun ExpandedLibraryTabBar(
                            }
                        }
            
@@ -1728,7 +2024,7 @@ jobs:
                        IconActionButton(
                            icon = Icons.Default.Search,
                            contentDescription = stringResource(R.string.search),
-          @@ -620,7 +598,7 @@ private fun IconActionButton(
+          @@ -620,7 +631,7 @@ private fun IconActionButton(
                )
            
                val alpha by animateFloatAsState(
@@ -1737,7 +2033,7 @@ jobs:
                    animationSpec = spring(stiffness = Spring.StiffnessMedium),
                    label = "iconButtonAlpha",
                )
-          @@ -639,19 +617,11 @@ private fun IconActionButton(
+          @@ -639,19 +650,11 @@ private fun IconActionButton(
                        .size(44.dp)
                        .clip(CircleShape)
                        .background(
@@ -1762,7 +2058,7 @@ jobs:
                        )
                        .focusRing(interactionSource, CircleShape, width = 2.dp)
                        .selectable(
-          @@ -700,12 +670,6 @@ private fun TabItem(
+          @@ -700,12 +703,6 @@ private fun TabItem(
                    label = "textAlpha",
                )
            
@@ -1775,7 +2071,7 @@ jobs:
                Box(
                    modifier = modifier
                        // Min height = the sliding pill's height (40.dp) so the focus ring outlines the same
-          @@ -726,52 +690,91 @@ private fun TabItem(
+          @@ -726,52 +723,91 @@ private fun TabItem(
                            indication = null,
                            onClick = onClick,
                        )
@@ -1889,7 +2185,7 @@ jobs:
           +        this
           +    } else {
           +        drawBehind {
-          +            val inset = 10.dp.toPx()
+          +            val inset = 9.dp.toPx()
           +            val thickness = 2.dp.toPx()
           +            drawRect(
           +                color = color,
@@ -4215,6 +4511,61 @@ jobs:
                )
            } else {
                SettingsTileDefaults.colors(
+          diff --git a/app/src/main/java/app/gamenative/ui/theme/Typography.kt b/app/src/main/java/app/gamenative/ui/theme/Typography.kt
+          index 05d6fd2..799c611 100644
+          --- a/app/src/main/java/app/gamenative/ui/theme/Typography.kt
+          +++ b/app/src/main/java/app/gamenative/ui/theme/Typography.kt
+          @@ -84,7 +84,7 @@ val PluviaTypography = Typography(
+                   fontWeight = FontWeight.Medium,
+                   fontSize = 16.sp,
+                   lineHeight = 24.sp,
+          -        letterSpacing = 0.15.sp,
+          +        letterSpacing = 0.sp,
+               ),
+               titleSmall = TextStyle(
+                   fontFamily = BricolageGrotesque,
+          @@ -98,21 +98,21 @@ val PluviaTypography = Typography(
+                   fontWeight = FontWeight.Normal,
+                   fontSize = 16.sp,
+                   lineHeight = 24.sp,
+          -        letterSpacing = 0.5.sp,
+          +        letterSpacing = 0.1.sp,
+               ),
+               bodyMedium = TextStyle(
+                   fontFamily = BricolageGrotesque,
+                   fontWeight = FontWeight.Normal,
+                   fontSize = 14.sp,
+                   lineHeight = 20.sp,
+          -        letterSpacing = 0.25.sp,
+          +        letterSpacing = 0.sp,
+               ),
+               bodySmall = TextStyle(
+                   fontFamily = BricolageGrotesque,
+                   fontWeight = FontWeight.Normal,
+                   fontSize = 12.sp,
+                   lineHeight = 16.sp,
+          -        letterSpacing = 0.4.sp,
+          +        letterSpacing = 0.1.sp,
+               ),
+               labelLarge = TextStyle(
+                   fontFamily = BricolageGrotesque,
+          @@ -126,14 +126,14 @@ val PluviaTypography = Typography(
+                   fontWeight = FontWeight.Medium,
+                   fontSize = 12.sp,
+                   lineHeight = 16.sp,
+          -        letterSpacing = 0.5.sp,
+          +        letterSpacing = 0.1.sp,
+               ),
+               labelSmall = TextStyle(
+                   fontFamily = BricolageGrotesque,
+                   fontWeight = FontWeight.Medium,
+                   fontSize = 11.sp,
+                   lineHeight = 16.sp,
+          -        letterSpacing = 0.5.sp,
+          +        letterSpacing = 0.1.sp,
+               ),
+           )
+           
           diff --git a/app/src/main/java/app/gamenative/ui/util/WindowSize.kt b/app/src/main/java/app/gamenative/ui/util/WindowSize.kt
           index d779b56..f45a7cf 100644
           --- a/app/src/main/java/app/gamenative/ui/util/WindowSize.kt
@@ -4696,10 +5047,10 @@ jobs:
           +        android:fillColor="#FFE07A5F"/>
            </vector>
           diff --git a/app/src/main/res/values-es/strings.xml b/app/src/main/res/values-es/strings.xml
-          index 74eafe8..a593cfd 100644
+          index 74eafe8..e199311 100644
           --- a/app/src/main/res/values-es/strings.xml
           +++ b/app/src/main/res/values-es/strings.xml
-          @@ -3663,4 +3663,26 @@
+          @@ -3663,4 +3663,43 @@
                <string name="first_game_more_body">Otros juegos de tu biblioteca que también funcionan bien en este dispositivo: %1$d</string>
                <string name="first_game_more_show">Mostrarlos</string>
                <string name="first_game_more_dismiss">Ahora no</string>
@@ -4725,6 +5076,23 @@ jobs:
           +    <string name="settings_page_logs_summary">Registros de errores y borrado de datos</string>
           +    <string name="settings_group_launch">Al abrir un juego</string>
           +    <string name="settings_accounts_signed_in">Sesión iniciada</string>
+          +    <string name="curated_lists_title">Listas de curadores de Steam</string>
+          +    <string name="curated_lists_loading">Cargando listas…</string>
+          +    <string name="curated_lists_offline">Se usa la lista guardada. Conéctate para actualizarla.</string>
+          +    <string name="curated_lists_clear">Quitar</string>
+          +    <string name="curated_lists_empty">Ahora no hay listas disponibles.</string>
+          +    <string name="sc_edit_bindings">Botones y asignaciones</string>
+          +    <string name="sc_edit_labels">Etiquetas del menú</string>
+          +    <string name="sc_edit_layout">Distribución en pantalla</string>
+          +    <string name="sc_edit_keyboard">Distribución del teclado</string>
+          +    <string name="sc_edit_configs">Gestionar configuraciones</string>
+          +    <string name="gamescope_guest_gl">Controlador OpenGL</string>
+          +    <string name="settings_interface_steam_controller_title">Steam Controller (2026)</string>
+          +    <string name="settings_interface_steam_controller_subtitle">Conecta por Bluetooth un Steam Controller ya vinculado al abrir un juego. Déjalo apagado si no tienes uno.</string>
+          +    <string name="settings_interface_steam_controller_denied">El Steam Controller necesita el permiso de Bluetooth (dispositivos cercanos).</string>
+          +    <string name="settings_interface_steam_controller_denied_forever">Android ya no volverá a preguntar. Activa «Dispositivos cercanos» en los permisos de la app.</string>
+          +    <string name="settings_interface_show_hidden_games_title">Mostrar juegos ocultos</string>
+          +    <string name="settings_interface_show_hidden_games_subtitle">Los juegos ocultos de Steam y GOG se ven mientras esto esté activado. La colección de ocultos de Steam los muestra siempre.</string>
            </resources>
           diff --git a/app/src/main/res/values/colors.xml b/app/src/main/res/values/colors.xml
           index 6a6c19d..9caabfa 100644
@@ -4859,10 +5227,10 @@ jobs:
           +}
           diff --git a/app/src/test/java/app/gamenative/ui/screen/ScreenPreviewTest.kt b/app/src/test/java/app/gamenative/ui/screen/ScreenPreviewTest.kt
           new file mode 100644
-          index 0000000..38f5c44
+          index 0000000..275150e
           --- /dev/null
           +++ b/app/src/test/java/app/gamenative/ui/screen/ScreenPreviewTest.kt
-          @@ -0,0 +1,149 @@
+          @@ -0,0 +1,212 @@
           +package app.gamenative.ui.screen
           +
           +import android.app.Application
@@ -4873,19 +5241,25 @@ jobs:
           +import android.net.Uri
           +import androidx.activity.ComponentActivity
           +import androidx.compose.foundation.layout.Box
+          +import androidx.compose.foundation.layout.fillMaxSize
           +import androidx.compose.foundation.lazy.grid.LazyGridState
           +import androidx.compose.material3.Surface
           +import androidx.compose.runtime.Composable
+          +import androidx.compose.ui.Modifier
           +import androidx.compose.ui.test.junit4.createAndroidComposeRule
           +import app.gamenative.PrefManager
           +import app.gamenative.data.GameSource
           +import app.gamenative.data.LibraryItem
           +import app.gamenative.enums.AppTheme
+          +import app.gamenative.ui.data.DownloadDisplayDetails
+          +import app.gamenative.ui.data.GameDisplayInfo
           +import app.gamenative.ui.data.LibraryState
           +import app.gamenative.ui.enums.LibraryTab
           +import app.gamenative.ui.enums.PaneType
           +import app.gamenative.ui.screen.library.components.LibraryListPane
+          +import app.gamenative.ui.screen.library.AppScreenContent
           +import app.gamenative.ui.screen.library.components.LibraryTabBar
+          +import app.gamenative.ui.screen.library.components.SystemMenu
           +import app.gamenative.ui.screen.settings.SettingsPage
           +import app.gamenative.ui.screen.settings.SettingsScreenContent
           +import app.gamenative.ui.theme.PluviaTheme
@@ -4924,6 +5298,63 @@ jobs:
           +
           +    @Test @Config(qualifiers = LANDSCAPE)
           +    fun settingsWide() = shoot("settings_wide") { Settings(SettingsPage.CONTROLS) }
+          +
+          +    @Test fun settingsGeneral() = shoot("settings_general") { Settings(SettingsPage.GENERAL) }
+          +
+          +    @Test fun gamePage() = shoot("game") { GamePage() }
+          +
+          +    @Test @Config(qualifiers = LANDSCAPE)
+          +    fun gamePageWide() = shoot("game_wide") { GamePage() }
+          +
+          +    @Test fun menu() = shoot("menu") {
+          +        Box(Modifier.fillMaxSize()) {
+          +            SystemMenu(
+          +                isOpen = true,
+          +                onDismiss = { },
+          +                onNavigateRoute = { },
+          +                onLogout = { },
+          +                onGoOnline = { },
+          +                gogLoggedIn = false,
+          +                epicLoggedIn = true,
+          +                amazonLoggedIn = false,
+          +                onGogLoginClick = { },
+          +                onGogLogoutClick = { },
+          +                onEpicLoginClick = { },
+          +                onEpicLogoutClick = { },
+          +                onAmazonLoginClick = { },
+          +                onAmazonLogoutClick = { },
+          +            )
+          +        }
+          +    }
+          +
+          +    @Composable
+          +    private fun GamePage() = AppScreenContent(
+          +        displayInfo = GameDisplayInfo(
+          +            name = "La última estación del invierno",
+          +            developer = "Estudio Faro",
+          +            releaseDate = 1_700_000_000,
+          +            heroImageUrl = cover(1),
+          +            iconUrl = null,
+          +            gameId = 2,
+          +            appId = "EPIC_2",
+          +            installLocation = "/storage/emulated/0/Juegos/invierno",
+          +            sizeOnDisk = "12,4 GB",
+          +            playtimeText = "3 h",
+          +        ),
+          +        downloadDisplayDetails = DownloadDisplayDetails(
+          +            isInstalled = true,
+          +            isValidToDownload = false,
+          +            isDownloading = false,
+          +            downloadProgress = 0f,
+          +            hasPartialDownload = false,
+          +            isUpdatePending = false,
+          +        ),
+          +        onDownloadInstallClick = { },
+          +        onPauseResumeClick = { },
+          +        onDeleteDownloadClick = { },
+          +        onUpdateClick = { },
+          +        optionsMenu = emptyList(),
+          +    )
           +
           +    private fun shoot(name: String, content: @Composable () -> Unit) {
           +        compose.setContent { PluviaTheme { Surface { content() } } }
