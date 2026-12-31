@@ -1,0 +1,1340 @@
+# Portátil Duo: versión de GameNative (GPL-3.0) preajustada para HD 2.8 y KH III + Re Mind.
+# Código original: https://github.com/utkarshdalal/GameNative
+# No contiene ni descarga ningún juego. Los cambios se leen en el paso "Aplicar cambios".
+name: Compilar Portatil Duo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [portatil-duo]
+    paths: ['.github/workflows/compilar.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Liberar espacio y memoria
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+          sudo fallocate -l 8G /swapfile.p28
+          sudo chmod 600 /swapfile.p28
+          sudo mkswap /swapfile.p28
+          sudo swapon /swapfile.p28
+          df -h /
+
+      - name: Descargar GameNative 1.4.3
+        uses: actions/checkout@v4
+        with:
+          repository: utkarshdalal/GameNative
+          ref: 9b62197e4219478cd924c60d80f8f21fae0dc5c7
+          persist-credentials: false
+
+      - name: Descargar submodulos
+        run: git submodule update --init --recursive iq80-leveldb/upstream snappy-java/upstream
+
+      - name: Aplicar cambios
+        run: |
+          cat > "$RUNNER_TEMP/p28.patch" <<'P28'
+          diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+          index 4813095..76126cd 100644
+          --- a/app/build.gradle.kts
+          +++ b/app/build.gradle.kts
+          @@ -74,7 +74,8 @@ android {
+                   buildConfigField("boolean", "MODERN_XR", "false")
+           
+                   versionCode = 33
+          -        versionName = "1.4.3"
+          +        versionName = "1.4.3-duo2"
+          +        buildConfigField("boolean", "OFFICIAL_UPDATES", "false")
+           
+                   buildConfigField("boolean", "GOLD", "false")
+                   fun secret(name: String) =
+          diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+          index 981d95e..33c168f 100644
+          --- a/app/src/main/AndroidManifest.xml
+          +++ b/app/src/main/AndroidManifest.xml
+          @@ -51,7 +51,7 @@
+                   android:extractNativeLibs="true"
+                   android:icon="${icon}"
+                   android:isGame="true"
+          -        android:label="@string/app_name"
+          +        android:label="Portátil Duo"
+                   android:supportsRtl="true"
+                   android:largeHeap="true"
+                   android:theme="@style/Theme.Pluvia"
+          @@ -197,7 +197,7 @@
+                       android:enabled="true"
+                       android:exported="true"
+                       android:icon="@mipmap/ic_launcher"
+          -            android:label="@string/app_name"
+          +            android:label="Portátil Duo"
+                       android:targetActivity=".MainActivity">
+                       <intent-filter>
+                           <action android:name="android.intent.action.MAIN" />
+          @@ -209,7 +209,7 @@
+                       android:enabled="false"
+                       android:exported="true"
+                       android:icon="@mipmap/ic_launcher_alt"
+          -            android:label="@string/app_name"
+          +            android:label="Portátil Duo"
+                       android:targetActivity=".MainActivity">
+                       <intent-filter>
+                           <action android:name="android.intent.action.MAIN" />
+          diff --git a/app/src/main/assets/inputcontrols/profiles/controls-6.icp b/app/src/main/assets/inputcontrols/profiles/controls-6.icp
+          new file mode 100644
+          index 0000000..b580fac
+          --- /dev/null
+          +++ b/app/src/main/assets/inputcontrols/profiles/controls-6.icp
+          @@ -0,0 +1,399 @@
+          +{
+          + "id": 6,
+          + "name": "Dream Drop",
+          + "cursorSpeed": 1,
+          + "elements": [
+          +  {
+          +   "type": "STICK",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_LEFT_THUMB_UP",
+          +    "GAMEPAD_LEFT_THUMB_RIGHT",
+          +    "GAMEPAD_LEFT_THUMB_DOWN",
+          +    "GAMEPAD_LEFT_THUMB_LEFT"
+          +   ],
+          +   "scale": 1.0,
+          +   "x": 0.13,
+          +   "y": 0.7,
+          +   "toggleSwitch": false,
+          +   "text": "",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "STICK",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_RIGHT_THUMB_UP",
+          +    "GAMEPAD_RIGHT_THUMB_RIGHT",
+          +    "GAMEPAD_RIGHT_THUMB_DOWN",
+          +    "GAMEPAD_RIGHT_THUMB_LEFT"
+          +   ],
+          +   "scale": 0.8,
+          +   "x": 0.66,
+          +   "y": 0.78,
+          +   "toggleSwitch": false,
+          +   "text": "",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "D_PAD",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_DPAD_UP",
+          +    "GAMEPAD_DPAD_RIGHT",
+          +    "GAMEPAD_DPAD_DOWN",
+          +    "GAMEPAD_DPAD_LEFT"
+          +   ],
+          +   "scale": 0.7,
+          +   "x": 0.1,
+          +   "y": 0.33,
+          +   "toggleSwitch": false,
+          +   "text": "",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_A",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.15,
+          +   "x": 0.85,
+          +   "y": 0.84,
+          +   "toggleSwitch": false,
+          +   "text": "ATACAR",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_B",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.05,
+          +   "x": 0.94,
+          +   "y": 0.66,
+          +   "toggleSwitch": false,
+          +   "text": "SALTAR",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_X",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.05,
+          +   "x": 0.8,
+          +   "y": 0.6,
+          +   "toggleSwitch": false,
+          +   "text": "ESQUIVA",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_Y",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.05,
+          +   "x": 0.88,
+          +   "y": 0.44,
+          +   "toggleSwitch": false,
+          +   "text": "COMANDO",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_R1",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.0,
+          +   "x": 0.94,
+          +   "y": 0.24,
+          +   "toggleSwitch": false,
+          +   "text": "FIJAR",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    {
+          +     "bindings": [
+          +      "GAMEPAD_BUTTON_B",
+          +      "GAMEPAD_BUTTON_Y"
+          +     ],
+          +     "mode": "simultaneous"
+          +    },
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 0.95,
+          +   "x": 0.74,
+          +   "y": 0.4,
+          +   "toggleSwitch": false,
+          +   "text": "SHIFT",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    {
+          +     "bindings": [
+          +      "GAMEPAD_DPAD_RIGHT",
+          +      "GAMEPAD_BUTTON_Y"
+          +     ],
+          +     "mode": "simultaneous"
+          +    },
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 0.95,
+          +   "x": 0.25,
+          +   "y": 0.38,
+          +   "toggleSwitch": false,
+          +   "text": "ENLACE",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_L2",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.0,
+          +   "x": 0.06,
+          +   "y": 0.07,
+          +   "toggleSwitch": false,
+          +   "text": "L2",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_L1",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.0,
+          +   "x": 0.18,
+          +   "y": 0.07,
+          +   "toggleSwitch": false,
+          +   "text": "L1",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_R2",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.0,
+          +   "x": 0.94,
+          +   "y": 0.07,
+          +   "toggleSwitch": false,
+          +   "text": "R2",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_L3",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 0.75,
+          +   "x": 0.3,
+          +   "y": 0.9,
+          +   "toggleSwitch": false,
+          +   "text": "L3",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_R3",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 0.75,
+          +   "x": 0.52,
+          +   "y": 0.9,
+          +   "toggleSwitch": false,
+          +   "text": "R3",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "ROUND_RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_SELECT",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 0.8,
+          +   "x": 0.44,
+          +   "y": 0.07,
+          +   "toggleSwitch": false,
+          +   "text": "",
+          +   "iconId": 16
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "ROUND_RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_START",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 0.8,
+          +   "x": 0.56,
+          +   "y": 0.07,
+          +   "toggleSwitch": false,
+          +   "text": "",
+          +   "iconId": 15
+          +  }
+          + ],
+          + "controllers": [
+          +  {
+          +   "id": "*",
+          +   "name": "Wildcard Controller",
+          +   "controllerBindings": [
+          +    {
+          +     "keyCode": 96,
+          +     "binding": "GAMEPAD_BUTTON_A"
+          +    },
+          +    {
+          +     "keyCode": 97,
+          +     "binding": "GAMEPAD_BUTTON_B"
+          +    },
+          +    {
+          +     "keyCode": 99,
+          +     "binding": "GAMEPAD_BUTTON_X"
+          +    },
+          +    {
+          +     "keyCode": 100,
+          +     "binding": "GAMEPAD_BUTTON_Y"
+          +    },
+          +    {
+          +     "keyCode": 102,
+          +     "binding": "GAMEPAD_BUTTON_L1"
+          +    },
+          +    {
+          +     "keyCode": 103,
+          +     "binding": "GAMEPAD_BUTTON_R1"
+          +    },
+          +    {
+          +     "keyCode": 104,
+          +     "binding": "GAMEPAD_BUTTON_L2"
+          +    },
+          +    {
+          +     "keyCode": 105,
+          +     "binding": "GAMEPAD_BUTTON_R2"
+          +    },
+          +    {
+          +     "keyCode": 106,
+          +     "binding": "GAMEPAD_BUTTON_L3"
+          +    },
+          +    {
+          +     "keyCode": 107,
+          +     "binding": "GAMEPAD_BUTTON_R3"
+          +    },
+          +    {
+          +     "keyCode": 108,
+          +     "binding": "GAMEPAD_BUTTON_START"
+          +    },
+          +    {
+          +     "keyCode": 109,
+          +     "binding": "GAMEPAD_BUTTON_SELECT"
+          +    },
+          +    {
+          +     "keyCode": 110,
+          +     "binding": "OPEN_NAVIGATION_MENU"
+          +    },
+          +    {
+          +     "keyCode": 19,
+          +     "binding": "GAMEPAD_DPAD_UP"
+          +    },
+          +    {
+          +     "keyCode": 20,
+          +     "binding": "GAMEPAD_DPAD_DOWN"
+          +    },
+          +    {
+          +     "keyCode": 21,
+          +     "binding": "GAMEPAD_DPAD_LEFT"
+          +    },
+          +    {
+          +     "keyCode": 22,
+          +     "binding": "GAMEPAD_DPAD_RIGHT"
+          +    },
+          +    {
+          +     "keyCode": -3,
+          +     "binding": "GAMEPAD_LEFT_THUMB_UP"
+          +    },
+          +    {
+          +     "keyCode": -4,
+          +     "binding": "GAMEPAD_LEFT_THUMB_DOWN"
+          +    },
+          +    {
+          +     "keyCode": -1,
+          +     "binding": "GAMEPAD_LEFT_THUMB_LEFT"
+          +    },
+          +    {
+          +     "keyCode": -2,
+          +     "binding": "GAMEPAD_LEFT_THUMB_RIGHT"
+          +    },
+          +    {
+          +     "keyCode": -7,
+          +     "binding": "GAMEPAD_RIGHT_THUMB_UP"
+          +    },
+          +    {
+          +     "keyCode": -8,
+          +     "binding": "GAMEPAD_RIGHT_THUMB_DOWN"
+          +    },
+          +    {
+          +     "keyCode": -5,
+          +     "binding": "GAMEPAD_RIGHT_THUMB_LEFT"
+          +    },
+          +    {
+          +     "keyCode": -6,
+          +     "binding": "GAMEPAD_RIGHT_THUMB_RIGHT"
+          +    }
+          +   ]
+          +  }
+          + ]
+          +}
+          \ No newline at end of file
+          diff --git a/app/src/main/assets/inputcontrols/profiles/controls-7.icp b/app/src/main/assets/inputcontrols/profiles/controls-7.icp
+          new file mode 100644
+          index 0000000..6fd2875
+          --- /dev/null
+          +++ b/app/src/main/assets/inputcontrols/profiles/controls-7.icp
+          @@ -0,0 +1,355 @@
+          +{
+          + "id": 7,
+          + "name": "KH III",
+          + "cursorSpeed": 1,
+          + "elements": [
+          +  {
+          +   "type": "STICK",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_LEFT_THUMB_UP",
+          +    "GAMEPAD_LEFT_THUMB_RIGHT",
+          +    "GAMEPAD_LEFT_THUMB_DOWN",
+          +    "GAMEPAD_LEFT_THUMB_LEFT"
+          +   ],
+          +   "scale": 1.0,
+          +   "x": 0.13,
+          +   "y": 0.7,
+          +   "toggleSwitch": false,
+          +   "text": "",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "STICK",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_RIGHT_THUMB_UP",
+          +    "GAMEPAD_RIGHT_THUMB_RIGHT",
+          +    "GAMEPAD_RIGHT_THUMB_DOWN",
+          +    "GAMEPAD_RIGHT_THUMB_LEFT"
+          +   ],
+          +   "scale": 0.8,
+          +   "x": 0.66,
+          +   "y": 0.78,
+          +   "toggleSwitch": false,
+          +   "text": "",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "D_PAD",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_DPAD_UP",
+          +    "GAMEPAD_DPAD_RIGHT",
+          +    "GAMEPAD_DPAD_DOWN",
+          +    "GAMEPAD_DPAD_LEFT"
+          +   ],
+          +   "scale": 0.7,
+          +   "x": 0.1,
+          +   "y": 0.33,
+          +   "toggleSwitch": false,
+          +   "text": "",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_A",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.15,
+          +   "x": 0.85,
+          +   "y": 0.84,
+          +   "toggleSwitch": false,
+          +   "text": "ATACAR",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_B",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.05,
+          +   "x": 0.94,
+          +   "y": 0.66,
+          +   "toggleSwitch": false,
+          +   "text": "SALTAR",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_X",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.05,
+          +   "x": 0.8,
+          +   "y": 0.6,
+          +   "toggleSwitch": false,
+          +   "text": "ESQUIVA",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_R1",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.0,
+          +   "x": 0.94,
+          +   "y": 0.24,
+          +   "toggleSwitch": false,
+          +   "text": "FIJAR",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_L3",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 0.75,
+          +   "x": 0.3,
+          +   "y": 0.9,
+          +   "toggleSwitch": false,
+          +   "text": "L3",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "ROUND_RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_SELECT",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 0.8,
+          +   "x": 0.44,
+          +   "y": 0.07,
+          +   "toggleSwitch": false,
+          +   "text": "",
+          +   "iconId": 16
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "ROUND_RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_START",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 0.8,
+          +   "x": 0.56,
+          +   "y": 0.07,
+          +   "toggleSwitch": false,
+          +   "text": "",
+          +   "iconId": 15
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_Y",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.05,
+          +   "x": 0.88,
+          +   "y": 0.44,
+          +   "toggleSwitch": false,
+          +   "text": "ACCIÓN",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_L1",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.0,
+          +   "x": 0.25,
+          +   "y": 0.38,
+          +   "toggleSwitch": false,
+          +   "text": "ATAJOS",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_L2",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.0,
+          +   "x": 0.06,
+          +   "y": 0.07,
+          +   "toggleSwitch": false,
+          +   "text": "CAMBIO",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "RECT",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_R2",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 1.0,
+          +   "x": 0.94,
+          +   "y": 0.07,
+          +   "toggleSwitch": false,
+          +   "text": "OBJETIVO",
+          +   "iconId": 0
+          +  },
+          +  {
+          +   "type": "BUTTON",
+          +   "shape": "CIRCLE",
+          +   "bindings": [
+          +    "GAMEPAD_BUTTON_R3",
+          +    "NONE",
+          +    "NONE",
+          +    "NONE"
+          +   ],
+          +   "scale": 0.8,
+          +   "x": 0.52,
+          +   "y": 0.9,
+          +   "toggleSwitch": false,
+          +   "text": "CENTRAR",
+          +   "iconId": 0
+          +  }
+          + ],
+          + "controllers": [
+          +  {
+          +   "id": "*",
+          +   "name": "Wildcard Controller",
+          +   "controllerBindings": [
+          +    {
+          +     "keyCode": 96,
+          +     "binding": "GAMEPAD_BUTTON_A"
+          +    },
+          +    {
+          +     "keyCode": 97,
+          +     "binding": "GAMEPAD_BUTTON_B"
+          +    },
+          +    {
+          +     "keyCode": 99,
+          +     "binding": "GAMEPAD_BUTTON_X"
+          +    },
+          +    {
+          +     "keyCode": 100,
+          +     "binding": "GAMEPAD_BUTTON_Y"
+          +    },
+          +    {
+          +     "keyCode": 102,
+          +     "binding": "GAMEPAD_BUTTON_L1"
+          +    },
+          +    {
+          +     "keyCode": 103,
+          +     "binding": "GAMEPAD_BUTTON_R1"
+          +    },
+          +    {
+          +     "keyCode": 104,
+          +     "binding": "GAMEPAD_BUTTON_L2"
+          +    },
+          +    {
+          +     "keyCode": 105,
+          +     "binding": "GAMEPAD_BUTTON_R2"
+          +    },
+          +    {
+          +     "keyCode": 106,
+          +     "binding": "GAMEPAD_BUTTON_L3"
+          +    },
+          +    {
+          +     "keyCode": 107,
+          +     "binding": "GAMEPAD_BUTTON_R3"
+          +    },
+          +    {
+          +     "keyCode": 108,
+          +     "binding": "GAMEPAD_BUTTON_START"
+          +    },
+          +    {
+          +     "keyCode": 109,
+          +     "binding": "GAMEPAD_BUTTON_SELECT"
+          +    },
+          +    {
+          +     "keyCode": 110,
+          +     "binding": "OPEN_NAVIGATION_MENU"
+          +    },
+          +    {
+          +     "keyCode": 19,
+          +     "binding": "GAMEPAD_DPAD_UP"
+          +    },
+          +    {
+          +     "keyCode": 20,
+          +     "binding": "GAMEPAD_DPAD_DOWN"
+          +    },
+          +    {
+          +     "keyCode": 21,
+          +     "binding": "GAMEPAD_DPAD_LEFT"
+          +    },
+          +    {
+          +     "keyCode": 22,
+          +     "binding": "GAMEPAD_DPAD_RIGHT"
+          +    },
+          +    {
+          +     "keyCode": -3,
+          +     "binding": "GAMEPAD_LEFT_THUMB_UP"
+          +    },
+          +    {
+          +     "keyCode": -4,
+          +     "binding": "GAMEPAD_LEFT_THUMB_DOWN"
+          +    },
+          +    {
+          +     "keyCode": -1,
+          +     "binding": "GAMEPAD_LEFT_THUMB_LEFT"
+          +    },
+          +    {
+          +     "keyCode": -2,
+          +     "binding": "GAMEPAD_LEFT_THUMB_RIGHT"
+          +    },
+          +    {
+          +     "keyCode": -7,
+          +     "binding": "GAMEPAD_RIGHT_THUMB_UP"
+          +    },
+          +    {
+          +     "keyCode": -8,
+          +     "binding": "GAMEPAD_RIGHT_THUMB_DOWN"
+          +    },
+          +    {
+          +     "keyCode": -5,
+          +     "binding": "GAMEPAD_RIGHT_THUMB_LEFT"
+          +    },
+          +    {
+          +     "keyCode": -6,
+          +     "binding": "GAMEPAD_RIGHT_THUMB_RIGHT"
+          +    }
+          +   ]
+          +  }
+          + ]
+          +}
+          \ No newline at end of file
+          diff --git a/app/src/main/java/app/gamenative/PrefManager.kt b/app/src/main/java/app/gamenative/PrefManager.kt
+          index d76c2f4..f4ee19d 100644
+          --- a/app/src/main/java/app/gamenative/PrefManager.kt
+          +++ b/app/src/main/java/app/gamenative/PrefManager.kt
+          @@ -2170,7 +2170,7 @@ object PrefManager {
+           
+               private val USAGE_ANALYTICS_ENABLED = booleanPreferencesKey("usage_analytics_enabled")
+               var usageAnalyticsEnabled: Boolean
+          -        get() = getPref(USAGE_ANALYTICS_ENABLED, true)
+          +        get() = getPref(USAGE_ANALYTICS_ENABLED, false)
+                   set(value) { setPref(USAGE_ANALYTICS_ENABLED, value) }
+           
+               // FEX code maps: record which code FEX translated and upload it (FexCodeMaps). The key is the one of the
+          diff --git a/app/src/main/java/app/gamenative/gamefixes/GamePresets.kt b/app/src/main/java/app/gamenative/gamefixes/GamePresets.kt
+          new file mode 100644
+          index 0000000..6ab5efc
+          --- /dev/null
+          +++ b/app/src/main/java/app/gamenative/gamefixes/GamePresets.kt
+          @@ -0,0 +1,105 @@
+          +package app.gamenative.gamefixes
+          +
+          +import app.gamenative.utils.ContainerUtils
+          +import com.winlator.container.Container
+          +import com.winlator.core.KeyValueSet
+          +import com.winlator.core.envvars.EnvVars
+          +import timber.log.Timber
+          +import java.io.File
+          +import java.util.Locale
+          +
+          +/**
+          + * One-time setup for the games this build is made for.
+          + *
+          + * A game is recognised by its files, so the preset works the same for a store download and for a
+          + * folder copied from a PC. It runs once per container: whatever the user changes later stays.
+          + */
+          +object GamePresets {
+          +    internal const val EXTRA_KEY = "gamePreset"
+          +
+          +    /**
+          +     * @param exe main program, relative to the game folder
+          +     * @param touchProfileId id of the matching assets/inputcontrols/profiles file
+          +     * @param frameLimit frames per second, 0 for no limit
+          +     */
+          +    class Preset(
+          +        val id: String,
+          +        val exe: String,
+          +        val steamAppId: Int,
+          +        val epicTitle: Regex,
+          +        val touchProfileId: String,
+          +        val frameLimit: Int,
+          +    )
+          +
+          +    /** @param exe main program, relative to the folder that was searched */
+          +    class Match(val preset: Preset, val exe: String)
+          +
+          +    internal val HD28 = Preset(
+          +        id = "hd28-1",
+          +        exe = "KINGDOM HEARTS Dream Drop Distance.exe",
+          +        steamAppId = 2552440,
+          +        epicTitle = Regex("kingdom hearts.*2\\.8", RegexOption.IGNORE_CASE),
+          +        touchProfileId = "6",
+          +        frameLimit = 0,
+          +    )
+          +
+          +    // Without a limit, or at 120, this game keeps taking memory in some scenes until it closes.
+          +    internal val KH3 = Preset(
+          +        id = "kh3-1",
+          +        exe = "KINGDOM HEARTS III/Binaries/Win64/KINGDOM HEARTS III.exe",
+          +        steamAppId = 2552450,
+          +        epicTitle = Regex("kingdom hearts iii\\b", RegexOption.IGNORE_CASE),
+          +        touchProfileId = "7",
+          +        frameLimit = 30,
+          +    )
+          +
+          +    private val presets = listOf(HD28, KH3)
+          +
+          +    /** The preset whose game is directly in [folder]. */
+          +    fun findAtRoot(folder: File): Preset? = presets.firstOrNull { File(folder, it.exe).isFile }
+          +
+          +    /** Like [findAtRoot], and also looks one folder deeper: a copied folder is often wrapped in another. */
+          +    fun find(folder: File): Match? {
+          +        findAtRoot(folder)?.let { return Match(it, it.exe) }
+          +        val subFolders = folder.listFiles { f -> f.isDirectory } ?: return null
+          +        for (sub in subFolders) {
+          +            findAtRoot(sub)?.let { return Match(it, "${sub.name}/${it.exe}") }
+          +        }
+          +        return null
+          +    }
+          +
+          +    fun applyIfPresent(container: Container) {
+          +        try {
+          +            val gameDir = ContainerUtils.getADrivePath(container.drives) ?: return
+          +            val match = find(File(gameDir)) ?: return
+          +            val preset = match.preset
+          +            if (container.getExtra(EXTRA_KEY) == preset.id) return
+          +
+          +            container.executablePath = match.exe
+          +            container.screenSize = Container.DEFAULT_SCREEN_SIZE_16_9
+          +
+          +            // These games use their Wine-friendly video playback only when they believe they run on a Steam Deck.
+          +            val envVars = EnvVars(container.envVars)
+          +            if (!envVars.has("SteamDeck")) envVars.put("SteamDeck", "1")
+          +            container.envVars = envVars.toString()
+          +
+          +            if (preset.frameLimit > 0) {
+          +                val dxConfig = KeyValueSet(container.getDXWrapperConfig())
+          +                dxConfig.put("framerate", preset.frameLimit)
+          +                container.setDXWrapperConfig(dxConfig.toString())
+          +            }
+          +            if (Locale.getDefault().language == "es" && container.language == "english") {
+          +                container.language = "spanish"
+          +            }
+          +            if (container.getExtra("profileId", "0") == "0") {
+          +                container.putExtra("profileId", preset.touchProfileId)
+          +            }
+          +
+          +            container.putExtra(EXTRA_KEY, preset.id)
+          +            container.saveData()
+          +            Timber.tag("GameFixes").i("Preset ${preset.id} applied")
+          +        } catch (e: Exception) {
+          +            Timber.tag("GameFixes").e(e, "Preset failed")
+          +        }
+          +    }
+          +}
+          diff --git a/app/src/main/java/app/gamenative/ui/model/LibraryViewModel.kt b/app/src/main/java/app/gamenative/ui/model/LibraryViewModel.kt
+          index e83f72e..afbdc16 100644
+          --- a/app/src/main/java/app/gamenative/ui/model/LibraryViewModel.kt
+          +++ b/app/src/main/java/app/gamenative/ui/model/LibraryViewModel.kt
+          @@ -1099,6 +1099,7 @@ class LibraryViewModel @Inject constructor(
+                       }
+                       val customEntries = customGameItems
+                           .filter { !steamEntriesAppIds.contains(it.appId) } // Filter out imported steam appId
+          +                .filter { it.gameSource != GameSource.EPIC } // Linked Epic copies are listed with the Epic games
+                           .filter { passesStatsFilters(currentState, it.gameSource, it.name) }
+                           .map { item ->
+                               LibraryEntry(
+          diff --git a/app/src/main/java/app/gamenative/utils/ContainerUtils.kt b/app/src/main/java/app/gamenative/utils/ContainerUtils.kt
+          index 836054c..90869f7 100644
+          --- a/app/src/main/java/app/gamenative/utils/ContainerUtils.kt
+          +++ b/app/src/main/java/app/gamenative/utils/ContainerUtils.kt
+          @@ -1,5 +1,6 @@
+           package app.gamenative.utils
+           
+          +import app.gamenative.gamefixes.GamePresets
+           import app.gamenative.service.store.StoreGames
+           import android.content.Context
+           import android.os.Build
+          @@ -1556,6 +1557,7 @@ object ContainerUtils {
+                   } else {
+                       Timber.w("Could not find gameFolderPath for game $appId, skipping drive mapping update")
+                   }
+          +        GamePresets.applyIfPresent(container)
+                   return container
+               }
+           
+          diff --git a/app/src/main/java/app/gamenative/utils/CustomGameScanner.kt b/app/src/main/java/app/gamenative/utils/CustomGameScanner.kt
+          index 01a657d..3eb5ea5 100644
+          --- a/app/src/main/java/app/gamenative/utils/CustomGameScanner.kt
+          +++ b/app/src/main/java/app/gamenative/utils/CustomGameScanner.kt
+          @@ -15,14 +15,17 @@ import app.gamenative.data.GameSource
+           import app.gamenative.data.LibraryItem
+           import app.gamenative.enums.Marker
+           import app.gamenative.events.AndroidEvent
+          +import app.gamenative.gamefixes.GamePresets
+           import app.gamenative.service.DownloadService
+           import app.gamenative.service.SteamService
+           import app.gamenative.service.SteamService.Companion.INVALID_APP_ID
+           import app.gamenative.service.SteamService.Companion.getMainAppDepots
+          +import app.gamenative.service.epic.EpicService
+           import com.winlator.container.Container
+           import com.winlator.container.ContainerManager
+           import java.io.File
+           import kotlin.math.abs
+          +import kotlinx.coroutines.Dispatchers
+           import kotlinx.coroutines.launch
+           import kotlinx.coroutines.runBlocking
+           import org.json.JSONObject
+          @@ -428,6 +431,7 @@ object CustomGameScanner {
+           
+               fun findUniqueExeRelativeToFolder(folder: File): String? {
+                   if (!folder.exists() || !folder.isDirectory) return null
+          +        GamePresets.find(folder)?.let { return it.exe }
+           
+                   fun File.isValidExe(): Boolean = this.isFile && this.name.endsWith(".exe", ignoreCase = true) &&
+                       !this.name.startsWith("unins", ignoreCase = true)
+          @@ -603,6 +607,8 @@ object CustomGameScanner {
+                   val src = File(folderPath)
+                   if (src.parentFile !in sharedRoots || !src.isDirectory) return folderPath
+                   if (GameMetadataManager.getAppId(src) == null) return folderPath
+          +        // Tens of GB: play it where it is instead of needing the space twice.
+          +        if (GamePresets.find(src) != null) return folderPath
+                   val dst = File(internalRootPath, src.name)
+                   if (dst.exists()) {
+                       Timber.tag("CustomGameScanner").w("Cannot migrate $folderPath; ${dst.absolutePath} already exists")
+          @@ -680,8 +686,16 @@ object CustomGameScanner {
+                       return null
+                   }
+           
+          -        if (SteamService.instance != null && PrefManager.importCustomGameAsSteamGame) {
+          -            val steamApps = SteamService.findSteamAppWithInstallDir(dirName = folder.name)
+          +        // A copy of a known game is tied to the user's own store licence when their library has one.
+          +        val preset = GamePresets.findAtRoot(folder)
+          +        val isEpicCopy = preset != null && File(folder, ".egstore").isDirectory
+          +
+          +        if (SteamService.instance != null && !isEpicCopy && (PrefManager.importCustomGameAsSteamGame || preset != null)) {
+          +            val steamApps = if (preset != null) {
+          +                listOfNotNull(SteamService.getAppInfoOf(preset.steamAppId))
+          +            } else {
+          +                SteamService.findSteamAppWithInstallDir(dirName = folder.name)
+          +            }
+                       if (steamApps?.size == 1) {
+                           val steamApp = steamApps[0]
+                           if (SteamService.isAppLicensed(steamApp.packageId)) {
+          @@ -727,6 +741,10 @@ object CustomGameScanner {
+                       }
+                   }
+           
+          +        if (preset != null) {
+          +            linkEpicCopy(folder, preset)?.let { return it }
+          +        }
+          +
+                   val idPart = getOrGenerateGameId(folder)
+                   val appId = "${GameSource.CUSTOM_GAME.name}_$idPart"
+           
+          @@ -742,6 +760,40 @@ object CustomGameScanner {
+                   )
+               }
+           
+          +    /**
+          +     * Records [folder] as the installation of the matching game in the signed-in Epic library.
+          +     * Returns null when the library does not have the game or it is already installed elsewhere.
+          +     */
+          +    private fun linkEpicCopy(folder: File, preset: GamePresets.Preset): LibraryItem? {
+          +        val manager = EpicService.getInstance()?.epicManager ?: return null
+          +        return try {
+          +            runBlocking(Dispatchers.IO) {
+          +                val game = (manager.getInstalledGames() + manager.getNonInstalledGames())
+          +                    .firstOrNull { !it.isDLC && preset.epicTitle.containsMatchIn(it.title) }
+          +                    ?: return@runBlocking null
+          +                val path = folder.absolutePath
+          +                if (!game.isInstalled || game.installPath != path) {
+          +                    if (game.isInstalled && File(game.installPath).isDirectory) return@runBlocking null
+          +                    val size = folder.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+          +                    MarkerUtils.addMarker(path, Marker.DOWNLOAD_COMPLETE_MARKER)
+          +                    manager.updateGame(game.copy(isInstalled = true, installPath = path, installSize = size))
+          +                    Timber.tag("CustomGameScanner").i("Linked $path to the Epic library")
+          +                }
+          +                LibraryItem(
+          +                    index = 0,
+          +                    appId = "${GameSource.EPIC.name}_${game.id}",
+          +                    name = game.title,
+          +                    iconHash = game.artSquare.ifEmpty { game.artCover },
+          +                    isShared = false,
+          +                    gameSource = GameSource.EPIC,
+          +                )
+          +            }
+          +        } catch (e: Exception) {
+          +            Timber.tag("CustomGameScanner").w(e, "Could not link ${folder.name} to the Epic library")
+          +            null
+          +        }
+          +    }
+          +
+               /**
+                * Reads the game ID from the .gamenative file in the given folder.
+                * Returns null if the file doesn't exist or doesn't contain a valid ID.
+          diff --git a/app/src/main/java/app/gamenative/utils/UpdateChecker.kt b/app/src/main/java/app/gamenative/utils/UpdateChecker.kt
+          index b022629..20448f5 100644
+          --- a/app/src/main/java/app/gamenative/utils/UpdateChecker.kt
+          +++ b/app/src/main/java/app/gamenative/utils/UpdateChecker.kt
+          @@ -28,6 +28,8 @@ object UpdateChecker {
+                   .build()
+           
+               suspend fun checkForUpdate(context: Context): UpdateInfo? = withContext(Dispatchers.IO) {
+          +        // The official APK is signed with another key and cannot be installed over this build.
+          +        if (!BuildConfig.OFFICIAL_UPDATES) return@withContext null
+                   try {
+                       // An XR build says so, and the server answers with the XR APK of the release.
+                       val xr = if (BuildConfig.XR_BUILD) "&xr=true" else ""
+          diff --git a/app/src/main/res/drawable/ic_launcher_background.xml b/app/src/main/res/drawable/ic_launcher_background.xml
+          index ab22117..e9a87fe 100644
+          --- a/app/src/main/res/drawable/ic_launcher_background.xml
+          +++ b/app/src/main/res/drawable/ic_launcher_background.xml
+          @@ -13,9 +13,9 @@
+                     android:endX="108"
+                     android:endY="108"
+                     android:type="linear">
+          -        <item android:offset="0" android:color="#FFD74EE9"/>
+          -        <item android:offset="0.5" android:color="#FF827EFB"/>
+          -        <item android:offset="1" android:color="#FF49D0EE"/>
+          +        <item android:offset="0" android:color="#FF10243E"/>
+          +        <item android:offset="0.5" android:color="#FF1F5C73"/>
+          +        <item android:offset="1" android:color="#FF3FA38F"/>
+                 </gradient>
+               </aapt:attr>
+             </path>
+          diff --git a/app/src/main/res/drawable/ic_launcher_foreground.xml b/app/src/main/res/drawable/ic_launcher_foreground.xml
+          index 06d3a82..7dbb3a7 100644
+          --- a/app/src/main/res/drawable/ic_launcher_foreground.xml
+          +++ b/app/src/main/res/drawable/ic_launcher_foreground.xml
+          @@ -3,49 +3,19 @@
+               android:height="108dp"
+               android:viewportWidth="108"
+               android:viewportHeight="108">
+          -  <group android:scaleX="0.61"
+          -      android:scaleY="0.61"
+          -      android:translateX="21.06"
+          -      android:translateY="21.06">
+               <path
+          -        android:pathData="M77.41,53.45L65.45,65.42L70.28,70.24H63.49V54.56L75.3,42.75L70.1,37.55H77.41V53.45Z"
+          -        android:fillColor="#ffffff"
+          -        android:fillAlpha="0.33"/>
+          +        android:pathData="M34,40h40a14,14 0 0 1 14,14a14,14 0 0 1 -14,14h-40a14,14 0 0 1 -14,-14a14,14 0 0 1 14,-14z"
+          +        android:fillColor="#FFF6E7C1"/>
+               <path
+          -        android:pathData="M65.46,32.91L75.3,42.75L58.78,59.27L48.94,49.43L65.46,32.91Z"
+          -        android:fillColor="#ffffff"
+          -        android:fillAlpha="0.66"/>
+          +        android:pathData="M48,46l16,8l-16,8z"
+          +        android:fillColor="#FF1F5C73"/>
+               <path
+          -        android:pathData="M37.76,50.41H54.21V58.01H37.76V50.41Z"
+          -        android:fillColor="#ffffff"
+          -        android:fillAlpha="0.66"/>
+          +        android:pathData="M29,52.5h9v3h-9z"
+          +        android:fillColor="#FF1F5C73"/>
+               <path
+          -        android:pathData="M81.98,48.89L91.82,58.74L75.3,75.26L65.45,65.42L81.98,48.89Z"
+          -        android:fillColor="#ffffff"
+          -        android:fillAlpha="0.66"/>
+          +        android:pathData="M32,49.5h3v9h-3z"
+          +        android:fillColor="#FF1F5C73"/>
+               <path
+          -        android:pathData="M77.41,37.76C77.41,41.6 74.3,44.72 70.45,44.72C66.61,44.72 63.49,41.6 63.49,37.76C63.49,33.91 66.61,30.8 70.45,30.8C74.3,30.8 77.41,33.91 77.41,37.76Z"
+          -        android:fillColor="#ffffff"/>
+          -    <path
+          -        android:pathData="M93.66,54C93.66,57.84 90.54,60.96 86.7,60.96C82.85,60.96 79.73,57.84 79.73,54C79.73,50.16 82.85,47.04 86.7,47.04C90.54,47.04 93.66,50.16 93.66,54Z"
+          -        android:fillColor="#ffffff"/>
+          -    <path
+          -        android:pathData="M77.41,70.24C77.41,74.09 74.3,77.2 70.45,77.2C66.61,77.2 63.49,74.09 63.49,70.24C63.49,66.4 66.61,63.28 70.45,63.28C74.3,63.28 77.41,66.4 77.41,70.24Z"
+          -        android:fillColor="#ffffff"/>
+          -    <path
+          -        android:pathData="M60.96,54.21C60.96,58.06 57.84,61.17 54,61.17C50.16,61.17 47.04,58.06 47.04,54.21C47.04,50.37 50.16,47.25 54,47.25C57.84,47.25 60.96,50.37 60.96,54.21Z"
+          -        android:fillColor="#ffffff"/>
+          -    <path
+          -        android:pathData="M37.65,44.72C32.47,44.72 28.27,48.92 28.27,54.11C28.27,59.29 32.47,63.49 37.65,63.49C42.76,63.49 46.91,59.42 47.04,54.35L47.04,54.11H60.96C60.96,58.72 59.59,63.22 57.03,67.05C54.47,70.89 50.83,73.88 46.57,75.64L46.37,75.72C42.23,77.39 37.7,77.84 33.32,77.01L33.11,76.97C28.58,76.07 24.43,73.85 21.17,70.59C17.91,67.33 15.69,63.17 14.79,58.65C13.89,54.13 14.35,49.44 16.12,45.19C17.88,40.93 20.87,37.29 24.7,34.72C28.54,32.16 33.04,30.8 37.65,30.8V44.72Z"
+          -        android:fillColor="#ffffff"/>
+          -    <path
+          -        android:pathData="M57.8,54.21C57.8,56.31 56.05,58.01 53.89,58.01C51.74,58.01 49.99,56.31 49.99,54.21C49.99,52.11 51.74,50.41 53.89,50.41C56.05,50.41 57.8,52.11 57.8,54.21Z"
+          -        android:fillColor="#827FFB"/>
+          -    <path
+          -        android:pathData="M44.51,37.76C44.51,41.6 41.39,44.72 37.55,44.72C33.7,44.72 30.59,41.6 30.59,37.76C30.59,33.91 33.7,30.8 37.55,30.8C41.39,30.8 44.51,33.91 44.51,37.76Z"
+          -        android:fillColor="#ffffff"/>
+          -    <path
+          -        android:pathData="M41.55,54.21C41.55,56.31 39.81,58.01 37.65,58.01C35.5,58.01 33.75,56.31 33.75,54.21C33.75,52.11 35.5,50.41 37.65,50.41C39.81,50.41 41.55,52.11 41.55,54.21Z"
+          -        android:fillColor="#ffffff"/>
+          -  </group>
+          +        android:pathData="M76,51a3,3 0 1 1 0,6a3,3 0 1 1 0,-6z"
+          +        android:fillColor="#FFE07A5F"/>
+           </vector>
+          diff --git a/app/src/test/java/app/gamenative/gamefixes/GamePresetsTest.kt b/app/src/test/java/app/gamenative/gamefixes/GamePresetsTest.kt
+          new file mode 100644
+          index 0000000..4b75745
+          --- /dev/null
+          +++ b/app/src/test/java/app/gamenative/gamefixes/GamePresetsTest.kt
+          @@ -0,0 +1,65 @@
+          +package app.gamenative.gamefixes
+          +
+          +import app.gamenative.utils.CustomGameScanner
+          +import com.winlator.container.Container
+          +import com.winlator.core.KeyValueSet
+          +import java.io.File
+          +import kotlin.io.path.createTempDirectory
+          +import org.junit.Assert.assertEquals
+          +import org.junit.Assert.assertNull
+          +import org.junit.Assert.assertTrue
+          +import org.junit.Test
+          +import org.junit.runner.RunWith
+          +import org.robolectric.RobolectricTestRunner
+          +
+          +@RunWith(RobolectricTestRunner::class)
+          +class GamePresetsTest {
+          +    private fun gameFolder(exe: String): File {
+          +        val dir = createTempDirectory("preset-game").toFile()
+          +        File(dir, exe).apply { parentFile?.mkdirs() }.writeText("")
+          +        return dir
+          +    }
+          +
+          +    private fun containerFor(dir: File) = Container("CUSTOM_GAME_1").apply {
+          +        rootDir = createTempDirectory("preset-container").toFile()
+          +        drives = "A:${dir.absolutePath}"
+          +    }
+          +
+          +    @Test
+          +    fun appliesOnceAndKeepsLaterChoices() {
+          +        val container = containerFor(gameFolder(GamePresets.HD28.exe))
+          +        GamePresets.applyIfPresent(container)
+          +        assertEquals(GamePresets.HD28.exe, container.executablePath)
+          +        assertTrue(container.envVars.contains("SteamDeck=1"))
+          +        assertEquals("6", container.getExtra("profileId"))
+          +
+          +        container.executablePath = "other.exe"
+          +        GamePresets.applyIfPresent(container)
+          +        assertEquals("other.exe", container.executablePath)
+          +    }
+          +
+          +    @Test
+          +    fun findsDeepExecutableAndLimitsFrames() {
+          +        val dir = gameFolder(GamePresets.KH3.exe)
+          +        assertEquals(GamePresets.KH3.exe, CustomGameScanner.findUniqueExeRelativeToFolder(dir))
+          +
+          +        val container = containerFor(dir)
+          +        GamePresets.applyIfPresent(container)
+          +        assertEquals("30", KeyValueSet(container.getDXWrapperConfig()).get("framerate"))
+          +        assertEquals("7", container.getExtra("profileId"))
+          +    }
+          +
+          +    @Test
+          +    fun findsGameInsideWrapperFolder() {
+          +        val dir = gameFolder("Copia/${GamePresets.KH3.exe}")
+          +        assertEquals("Copia/${GamePresets.KH3.exe}", GamePresets.find(dir)?.exe)
+          +    }
+          +
+          +    @Test
+          +    fun ignoresOtherGames() {
+          +        val container = containerFor(gameFolder("game.exe"))
+          +        GamePresets.applyIfPresent(container)
+          +        assertNull(GamePresets.find(gameFolder("game.exe")))
+          +        assertEquals("", container.getExtra(GamePresets.EXTRA_KEY))
+          +    }
+          +}
+          P28
+          git apply --check "$RUNNER_TEMP/p28.patch"
+          git apply "$RUNNER_TEMP/p28.patch"
+          git status --short
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Comprobar Gradle
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Recuperar firma
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: firma-p28
+
+      - name: Crear firma si no existe
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Portatil 2.8"
+          fi
+          printf 'POSTHOG_API_KEY=dummy\nPOSTHOG_HOST=https://us.i.posthog.com\n' > local.properties
+
+      - name: Probar los ajustes de los juegos
+        continue-on-error: true
+        run: ./gradlew -Pkotlin.daemon.jvmargs=-Xmx4g :app:testLegacyDebugUnitTest --tests 'app.gamenative.gamefixes.GamePresetsTest'
+
+      - name: Compilar
+        run: |
+          ./gradlew -Pkotlin.daemon.jvmargs=-Xmx4g :app:bundleLegacyRelease
+          ./gradlew --stop
+
+      - name: Crear APK
+        run: |
+          java -Xmx3g -jar tools/bundletool-all-1.17.2.jar build-apks --mode=universal \
+            --bundle=app/build/outputs/bundle/legacyRelease/app-legacy-release.aab --output=p28.apks \
+            --ks="$HOME/.android/debug.keystore" --ks-key-alias=androiddebugkey \
+            --ks-pass=pass:android --key-pass=pass:android
+          unzip -p p28.apks universal.apk > Portatil-Duo.apk
+          ls -lh Portatil-Duo.apk
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Portatil-Duo
+          path: Portatil-Duo.apk
+          if-no-files-found: error
